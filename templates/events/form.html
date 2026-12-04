@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_heading }} | EventEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <h1 class="h2 fw-bold mb-3">{{ page_heading }}</h1>
+
+        <section class="card shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endfor %}
+
+                    {% include "partials/form_field.html" with field=form.title %}
+                    {% include "partials/form_field.html" with field=form.description %}
+
+                    <div class="row g-0 gx-sm-3">
+                        <div class="col-12 col-sm-6">
+                            {% include "partials/form_field.html" with field=form.start_date %}
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            {% include "partials/form_field.html" with field=form.start_time %}
+                        </div>
+                    </div>
+
+                    {% include "partials/form_field.html" with field=form.location %}
+                    {% include "partials/form_field.html" with field=form.capacity %}
+
+                    {% if event and event.image %}
+                        <div class="mb-2">
+                            <p class="form-label mb-1">Current image</p>
+                            <img
+                                src="{{ event.image.url }}"
+                                alt="{{ event.title }}"
+                                class="rounded border"
+                                style="max-height: 140px; width: auto;"
+                            >
+                        </div>
+                    {% endif %}
+                    {% include "partials/form_field.html" with field=form.image %}
+
+                    <div class="d-flex flex-wrap gap-2 pt-2">
+                        <button type="submit" class="btn btn-dark px-4">{{ submit_label }}</button>
+                        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
