@@ -24,6 +24,11 @@ EventEase is a server-rendered Django web application for discovering, hosting, 
   - Confirmation-gated, POST-only event deletion (`/dashboard/events/<id>/delete/`).
   - Strict access control: visitors redirect to login, attendees receive 403, and non-owning organisers receive 404.
   - Organiser sign-up/login redirects to `/dashboard/`, with Dashboard and Create event links in the navbar.
+- **Registration and Capacity (Phase 4):**
+  - `Registration` model with `active`/`cancelled` status, timestamps, and a database-level unique `(user, event)` constraint.
+  - Transactional registration service (`registrations/services.py`) enforcing fixed capacity, blocking duplicate active registrations, reactivating cancelled registrations on re-register, closing past events, and preventing organisers from registering for their own events (BR-09).
+  - POST-only registration (`/events/<id>/register/`), confirmation-gated cancellation (`/events/<id>/cancel/`), and **My registrations** (`/my-registrations/`) listing active upcoming and past events.
+  - Full event details registration panel handling all states (logged out, available, already registered, full, past, and own event) and **My registrations** navbar link.
 
 ## Tech Stack
 
