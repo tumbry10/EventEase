@@ -9,9 +9,15 @@ EventEase is a server-rendered Django web application for discovering, hosting, 
   - Sign up with first name, last name, email, password (with confirmation) and a role: *attend events* or *host events*.
   - Log in with your email address (case-insensitive); log out via a secure POST button.
   - Unique emails enforced; passwords checked by Django's password validators.
-  - Role-aware navbar (visitor: Log in / Sign up; logged in: name, Organiser badge for hosts, Log out).
+  - Role-aware navbar (visitor: Events, Log in, Sign up; logged in: Events, name, Organiser badge for hosts, Log out).
   - `organiser_required` access control for organiser-only pages (visitors are sent to log in, attendees get 403).
   - User profiles and roles manageable in the Django admin.
+- **Event Model and Public Pages (Phase 2):**
+  - `Event` model with organiser, title, description, location, timezone-aware start date/time, fixed capacity (`>= 1`), optional image upload, and derived capacity/past-status properties.
+  - Public homepage (`/`) with hero search bar, three soonest upcoming events, and "How it works" overview.
+  - Paginated upcoming events listing (`/events/`, 9 per page) with keyword search across title, description and location, plus an on-or-after date filter.
+  - Event details page (`/events/<id>/`) with full metadata, organiser name, capacity progress bar, placeholder image fallback when no image is uploaded, and closed notice for past events.
+  - Idempotent `python manage.py seed_demo` command to populate a demo organiser, sample attendees, 11 upcoming events, and 2 past events.
 
 ## Tech Stack
 
@@ -36,10 +42,13 @@ pip install -r requirements.txt
 copy .env.example .env
 # Edit .env and set SECRET_KEY, DEBUG=True, ALLOWED_HOSTS=127.0.0.1,localhost
 
-# 4. Run migrations and start the development server
+# 4. Run migrations, optionally seed demo data, and start the development server
 python manage.py migrate
+python manage.py seed_demo
 python manage.py runserver
 ```
+
+Demo organiser credentials created by `seed_demo`: `tariro@eventease.local` / `DemoPassword123!`.
 
 To use the Django admin, create a superuser with `python manage.py createsuperuser` and visit `/admin/`.
 
