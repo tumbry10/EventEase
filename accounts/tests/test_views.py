@@ -20,7 +20,7 @@ class SignUpViewTests(TestCase):
 
     def test_post_creates_user_logs_in_and_redirects(self):
         response = self.client.post(self.url, signup_data(role='host'))
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
         user = User.objects.get(email='tariro@example.com')
         self.assertTrue(user.profile.is_organiser)
         self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
@@ -41,12 +41,12 @@ class SignUpViewTests(TestCase):
 
     def test_unsafe_next_is_ignored(self):
         response = self.client.post(f'{self.url}?next=https://evil.example/', signup_data())
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
 
     def test_authenticated_user_is_redirected_away(self):
         self.client.force_login(make_user(organiser=False))
         response = self.client.get(self.url)
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
 
 
 class LoginLogoutViewTests(TestCase):
@@ -68,7 +68,7 @@ class LoginLogoutViewTests(TestCase):
         response = self.client.post(
             self.login_url, {'username': 'TARIRO@example.com', 'password': PASSWORD}, follow=True
         )
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
         self.assertContains(response, 'Welcome back, Tariro.')
         self.assertTrue(response.context['user'].is_authenticated)
 
@@ -89,12 +89,12 @@ class LoginLogoutViewTests(TestCase):
     def test_authenticated_user_is_redirected_from_login(self):
         self.client.force_login(self.user)
         response = self.client.get(self.login_url)
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
 
     def test_logout_via_post(self):
         self.client.force_login(self.user)
         response = self.client.post(self.logout_url, follow=True)
-        self.assertRedirects(response, reverse('events:home'))
+        self.assertRedirects(response, reverse('events:list'))
         self.assertFalse(response.context['user'].is_authenticated)
         self.assertContains(response, 'You have been logged out.')
 
@@ -108,8 +108,9 @@ class LoginLogoutViewTests(TestCase):
 class NavbarTests(TestCase):
     home = reverse('events:home')
 
-    def test_visitor_sees_login_and_signup(self):
+    def test_visitor_sees_events_login_and_signup(self):
         response = self.client.get(self.home)
+        self.assertContains(response, reverse('events:list'))
         self.assertContains(response, reverse('accounts:login'))
         self.assertContains(response, reverse('accounts:signup'))
         self.assertNotContains(response, 'Log out')
