@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | EventEase{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'events:list' %}" class="link-dark">Events</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ event.title }}</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm overflow-hidden mb-4">
+            {% if event.image %}
+                <img src="{{ event.image.url }}" class="event-detail-img" alt="{{ event.title }}">
+            {% else %}
+                <img src="{% static 'img/placeholder-event.png' %}" class="event-detail-img" alt="{{ event.title }}">
+            {% endif %}
+        </div>
+
+        <h1 class="h2 fw-bold mb-3">{{ event.title }}</h1>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
+                {{ event.start_datetime|date:"D, j M Y · H:i" }}
+            </span>
+            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
+                {{ event.location }}
+            </span>
+            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
+                Hosted by {{ event.organiser.get_full_name|default:event.organiser.get_username }}
+            </span>
+        </div>
+
+        <section aria-labelledby="about-heading">
+            <h2 id="about-heading" class="h5 fw-bold mb-2">About this event</h2>
+            <div class="text-body">{{ event.description|linebreaks }}</div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <aside class="card shadow-sm" aria-labelledby="registration-heading">
+            <div class="card-body p-4">
+                <h2 id="registration-heading" class="h5 fw-bold mb-2">Registration</h2>
+                <p class="text-muted small mb-2">
+                    {{ event.active_count }} of {{ event.capacity }} spaces taken
+                </p>
+                <div
+                    class="progress mb-3"
+                    role="progressbar"
+                    aria-label="Event capacity filled"
+                    aria-valuenow="{{ event.fill_rate }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    style="height: 8px;"
+                >
+                    <div class="progress-bar bg-dark" style="width: {{ event.fill_rate }}%;"></div>
+                </div>
+
+                {% if event.is_past %}
+                    <div class="alert alert-secondary mb-0" role="status">
+                        This event has ended.
+                    </div>
+                {% elif not user.is_authenticated %}
+                    <a
+                        href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                        class="btn btn-dark w-100"
+                    >
+                        Register
+                    </a>
+                    <p class="text-muted small mt-2 mb-0">
+                        Log in or sign up to reserve your space.
+                    </p>
+                {% elif user == event.organiser %}
+                    <p class="text-muted small mb-0">
+                        You are organising this event.
+                    </p>
+                {% elif event.is_full %}
+                    <button type="button" class="btn btn-secondary w-100" disabled>
+                        Event full
+                    </button>
+                {% else %}
+                    <button type="button" class="btn btn-dark w-100" disabled>
+                        Register
+                    </button>
+                    <p class="text-muted small mt-2 mb-0">
+                        {{ event.spaces_remaining }} space{{ event.spaces_remaining|pluralize }} remaining.
+                    </p>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+

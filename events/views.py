@@ -1,5 +1,61 @@
-from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+
+from .models import Event
+
+EVENTS_PER_PAGE = 9
 
 
 def home(request):
-    return render(request, 'events/home.html')
+    upcoming_events = (
+        Event.objects.select_related('organiser')
+        .filter(start_datetime__gt=timezone.now())[:3]
+    )
+    return render(request, 'events/home.html', {'upcoming_events': upcoming_events})
+
+
+def event_list(request):
+    queryset = Event.objects.select_related('organiser').filter(
+        start_datetime__gt=timezone.now()
+    )
+
+    q = request.GET.get('q', '').strip()
+    date_str = request.GET.get('date', '').strip()
+    invalid_date = False
+
+    if q:
+        queryset = queryset.filter(
+            Q(title__icontains=q)
+            | Q(description__icontains=q)
+            | Q(location__icontains=q)
+        )
+
+    if date_str:
+        parsed_date = parse_date(date_str)
+        if parsed_date is not None:
+            queryset = queryset.filter(start_datetime__date__gte=parsed_date)
+        else:
+            invalid_date = True
+
+    paginator = Paginator(queryset, EVENTS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
+    context = {
+        'page_obj': page_obj,
+        'q': q,
+        'date_str': date_str,
+        'invalid_date': invalid_date,
+        'query_string': query_params.urlencode(),
+    }
+    return render(request, 'events/list.html', context)
+
+
+def event_detail(request, pk):
+    event = get_object_or_404(Event.objects.select_related('organiser'), pk=pk)
+    return render(request, 'events/detail.html', {'event': event})
