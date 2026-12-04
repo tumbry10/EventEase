@@ -1,0 +1,12 @@
+{% comment %}Renders one form field with a visible label, errors and help text.{% endcomment %}
+<div class="mb-3">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% for error in field.errors %}
+        <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+    {% if field.help_text %}
+        <div class="form-text small">{{ field.help_text }}</div>
+    {% endif %}
+</div>
+
