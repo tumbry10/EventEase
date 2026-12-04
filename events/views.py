@@ -63,7 +63,17 @@ def event_list(request):
 
 def event_detail(request, pk):
     event = get_object_or_404(Event.objects.select_related('organiser'), pk=pk)
-    return render(request, 'events/detail.html', {'event': event})
+    is_registered = False
+    if request.user.is_authenticated:
+        is_registered = event.registrations.filter(
+            user=request.user,
+            status='active',
+        ).exists()
+    return render(
+        request,
+        'events/detail.html',
+        {'event': event, 'is_registered': is_registered},
+    )
 
 
 @login_required

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}My registrations | EventEase{% endblock %}
+
+{% block content %}
+<h1 class="h2 fw-bold mb-4">My registrations</h1>
+
+<section class="mb-5" aria-labelledby="upcoming-regs-heading">
+    <h2 id="upcoming-regs-heading" class="h5 fw-bold mb-3">Upcoming events</h2>
+
+    {% if upcoming_registrations %}
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Event</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Location</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in upcoming_registrations %}
+                            <tr>
+                                <td class="fw-medium">
+                                    <a href="{% url 'events:detail' reg.event.pk %}" class="link-dark text-decoration-none">
+                                        {{ reg.event.title }}
+                                    </a>
+                                </td>
+                                <td class="text-muted text-nowrap">
+                                    {{ reg.event.start_datetime|date:"j M Y · H:i" }}
+                                </td>
+                                <td class="text-muted">{{ reg.event.location }}</td>
+                                <td class="text-end text-nowrap">
+                                    <a
+                                        href="{% url 'registrations:cancel' reg.event.pk %}?next={% url 'registrations:mine' %}"
+                                        class="btn btn-outline-danger btn-sm"
+                                    >
+                                        Cancel
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card shadow-sm">
+            <div class="card-body p-5 text-center">
+                <p class="text-muted mb-3">You are not registered for any upcoming events yet.</p>
+                <a href="{% url 'events:list' %}" class="btn btn-dark">Browse upcoming events</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+{% if past_registrations %}
+<section aria-labelledby="past-regs-heading">
+    <h2 id="past-regs-heading" class="h5 fw-bold mb-3">Past events</h2>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Event</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in past_registrations %}
+                        <tr>
+                            <td class="fw-medium">
+                                <a href="{% url 'events:detail' reg.event.pk %}" class="link-dark text-decoration-none">
+                                    {{ reg.event.title }}
+                                </a>
+                            </td>
+                            <td class="text-muted text-nowrap">
+                                {{ reg.event.start_datetime|date:"j M Y · H:i" }}
+                            </td>
+                            <td class="text-muted">{{ reg.event.location }}</td>
+                            <td><span class="badge text-bg-secondary">Ended</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
