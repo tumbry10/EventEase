@@ -1,4 +1,39 @@
-{% extends "accounts/auth.html" %}
+{% extends "base.html" %}
 
 {% block title %}Sign up | EventEase{% endblock %}
 
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-12 col-md-8 col-lg-6">
+        <section class="card shadow-sm" aria-labelledby="signup-heading">
+            <div class="card-body p-4">
+                <h1 id="signup-heading" class="h3 fw-bold mb-3">Create an account</h1>
+                <form method="post" action="{% url 'accounts:signup' %}" novalidate>
+                    {% csrf_token %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endfor %}
+                    <div class="row g-0 gx-sm-3">
+                        <div class="col-12 col-sm-6">
+                            {% include "partials/form_field.html" with field=form.first_name %}
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            {% include "partials/form_field.html" with field=form.last_name %}
+                        </div>
+                    </div>
+                    {% include "partials/form_field.html" with field=form.email %}
+                    {% include "partials/form_field.html" with field=form.password1 %}
+                    {% include "partials/form_field.html" with field=form.password2 %}
+                    {% include "partials/form_field.html" with field=form.role %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    <button type="submit" class="btn btn-dark w-100">Sign up</button>
+                </form>
+                <p class="text-muted small text-center mt-3 mb-0">
+                    Already have an account?
+                    <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
+                </p>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

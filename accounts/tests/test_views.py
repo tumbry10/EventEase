@@ -10,12 +10,13 @@ User = get_user_model()
 class SignUpViewTests(TestCase):
     url = reverse('accounts:signup')
 
-    def test_get_renders_both_forms(self):
+    def test_get_renders_signup_form_only(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'accounts/signup.html')
         self.assertContains(response, 'Create an account')
-        self.assertContains(response, 'Log in')
+        self.assertNotContains(response, 'id="login-heading"')
+        self.assertContains(response, reverse('accounts:login'))
 
     def test_post_creates_user_logs_in_and_redirects(self):
         response = self.client.post(self.url, signup_data(role='host'))
@@ -55,10 +56,13 @@ class LoginLogoutViewTests(TestCase):
     def setUp(self):
         self.user = make_user('tariro@example.com', organiser=False, first_name='Tariro')
 
-    def test_get_renders_login_page(self):
+    def test_get_renders_login_form_only(self):
         response = self.client.get(self.login_url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'accounts/login.html')
+        self.assertContains(response, 'id="login-heading"')
+        self.assertNotContains(response, 'Create an account')
+        self.assertContains(response, reverse('accounts:signup'))
 
     def test_login_with_email_redirects_and_greets(self):
         response = self.client.post(

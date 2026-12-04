@@ -34,15 +34,7 @@ def signup(request):
     else:
         form = SignUpForm()
 
-    login_form = EmailAuthenticationForm(request)
-    login_form.fields['username'].widget.attrs.pop('autofocus', None)
-    context = {
-        'signup_form': form,
-        'login_form': login_form,
-        'next': next_url,
-        'active_form': 'signup',
-    }
-    return render(request, 'accounts/signup.html', context)
+    return render(request, 'accounts/signup.html', {'form': form, 'next': next_url})
 
 
 class EmailLoginView(LoginView):
@@ -58,13 +50,6 @@ class EmailLoginView(LoginView):
         name = self.request.user.first_name or self.request.user.get_username()
         messages.success(self.request, f'Welcome back, {name}.')
         return response
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['login_form'] = context['form']
-        context['signup_form'] = SignUpForm()
-        context['active_form'] = 'login'
-        return context
 
 
 class EventEaseLogoutView(LogoutView):

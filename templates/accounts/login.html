@@ -1,4 +1,30 @@
-{% extends "accounts/auth.html" %}
+{% extends "base.html" %}
 
 {% block title %}Log in | EventEase{% endblock %}
 
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-12 col-md-7 col-lg-5">
+        <section class="card shadow-sm" aria-labelledby="login-heading">
+            <div class="card-body p-4">
+                <h1 id="login-heading" class="h3 fw-bold mb-3">Log in</h1>
+                <form method="post" action="{% url 'accounts:login' %}" novalidate>
+                    {% csrf_token %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                    {% endfor %}
+                    {% for field in form %}
+                        {% include "partials/form_field.html" %}
+                    {% endfor %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    <button type="submit" class="btn btn-dark w-100">Log in</button>
+                </form>
+                <p class="text-muted small text-center mt-3 mb-0">
+                    Don't have an account?
+                    <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign up</a>
+                </p>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
