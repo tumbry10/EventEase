@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Cancel registration | EventEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-12 col-md-8 col-lg-6">
+        <section class="card shadow-sm" aria-labelledby="cancel-heading">
+            <div class="card-body p-4">
+                <h1 id="cancel-heading" class="h3 fw-bold mb-3">Cancel registration</h1>
+                <p class="mb-2">
+                    Are you sure you want to cancel your registration for
+                    <strong>{{ event.title }}</strong>?
+                </p>
+                <p class="text-muted small mb-4">
+                    {{ event.start_datetime|date:"D, j M Y · H:i" }} &middot; {{ event.location }}
+                </p>
+                <p class="text-muted small mb-4">
+                    Your space will be released immediately so someone else can register.
+                    You can register again later if spaces are still available.
+                </p>
+
+                <form method="post" class="d-flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                    <button type="submit" class="btn btn-danger px-4">Cancel registration</button>
+                    <a
+                        href="{% if next %}{{ next }}{% else %}{% url 'events:detail' event.pk %}{% endif %}"
+                        class="btn btn-outline-secondary px-4"
+                    >
+                        Keep registration
+                    </a>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+

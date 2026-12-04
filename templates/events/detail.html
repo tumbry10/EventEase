@@ -78,14 +78,27 @@
                     <p class="text-muted small mb-0">
                         You are organising this event.
                     </p>
+                {% elif is_registered %}
+                    <p class="text-success small fw-medium mb-2">
+                        You are registered for this event.
+                    </p>
+                    <a
+                        href="{% url 'registrations:cancel' event.pk %}"
+                        class="btn btn-outline-danger w-100"
+                    >
+                        Cancel registration
+                    </a>
                 {% elif event.is_full %}
                     <button type="button" class="btn btn-secondary w-100" disabled>
                         Event full
                     </button>
                 {% else %}
-                    <button type="button" class="btn btn-dark w-100" disabled>
-                        Register
-                    </button>
+                    <form method="post" action="{% url 'registrations:register' event.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark w-100">
+                            Register
+                        </button>
+                    </form>
                     <p class="text-muted small mt-2 mb-0">
                         {{ event.spaces_remaining }} space{{ event.spaces_remaining|pluralize }} remaining.
                     </p>

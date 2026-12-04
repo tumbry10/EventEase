@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -162,11 +163,12 @@ class Command(BaseCommand):
         now = timezone.now().replace(minute=0, second=0, microsecond=0)
         events_created = 0
 
+        events_by_title = {}
         for title, description, location, day_offset, hour, capacity in (
             UPCOMING_EVENTS + PAST_EVENTS
         ):
             start_dt = (now + timedelta(days=day_offset)).replace(hour=hour)
-            _, created = Event.objects.get_or_create(
+            event, created = Event.objects.get_or_create(
                 organiser=organiser,
                 title=title,
                 defaults={
@@ -176,13 +178,49 @@ class Command(BaseCommand):
                     'capacity': capacity,
                 },
             )
+            events_by_title[title] = event
             if created:
                 events_created += 1
+
+        Registration = apps.get_model('registrations', 'Registration')
+        attendees = {
+            u.email: u
+            for u in User.objects.filter(
+                email__in=[
+                    'rudo@eventease.local',
+                    'tendai@eventease.local',
+                    'chido@eventease.local',
+                ]
+            )
+        }
+        sample_regs = [
+            ('rudo@eventease.local', 'Community Python Workshop', 'active'),
+            ('tendai@eventease.local', 'Community Python Workshop', 'active'),
+            ('chido@eventease.local', 'Community Python Workshop', 'cancelled'),
+            ('rudo@eventease.local', 'Small Business Bookkeeping Clinic', 'active'),
+            ('tendai@eventease.local', 'Django Fundamentals Bootcamp', 'active'),
+            ('rudo@eventease.local', 'Autumn Career CV Review', 'active'),
+        ]
+        regs_created = 0
+        for email, title, status in sample_regs:
+            user = attendees.get(email)
+            event = events_by_title.get(title)
+            if user and event:
+                defaults = {'status': status}
+                if status == 'cancelled':
+                    defaults['cancelled_at'] = now - timedelta(hours=6)
+                _, created = Registration.objects.get_or_create(
+                    user=user,
+                    event=event,
+                    defaults=defaults,
+                )
+                if created:
+                    regs_created += 1
 
         self.stdout.write(
             self.style.SUCCESS(
                 f'Demo seed complete: {users_created} user(s) created, '
-                f'{events_created} event(s) created. '
+                f'{events_created} event(s) created, {regs_created} registration(s) created. '
                 f'Demo organiser: tariro@eventease.local / {DEMO_PASSWORD}'
             )
         )

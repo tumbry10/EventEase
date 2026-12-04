@@ -18,6 +18,9 @@
                     <a class="nav-link" href="{% url 'events:list' %}">Events</a>
                 </li>
                 {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'registrations:mine' %}">My registrations</a>
+                    </li>
                     {% if user.profile.is_organiser %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a>
