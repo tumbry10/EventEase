@@ -25,6 +25,7 @@ class BootstrapFormMixin:
             if name in self.fields:
                 widget = self.fields[name].widget
                 widget.attrs['class'] = f"{widget.attrs.get('class', '')} is-invalid".strip()
+                widget.attrs['aria-invalid'] = 'true'
 
 
 class SignUpForm(BootstrapFormMixin, UserCreationForm):
