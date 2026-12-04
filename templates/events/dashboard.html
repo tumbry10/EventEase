@@ -8,6 +8,41 @@
     <a href="{% url 'dashboard:create' %}" class="btn btn-dark px-4">Create event</a>
 </div>
 
+<section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-4" aria-label="Summary statistics">
+    <div class="col">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Events</p>
+                <p class="h3 fw-bold mb-0">{{ summary.event_count }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Total registrations</p>
+                <p class="h3 fw-bold mb-0">{{ summary.total_registered }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Spaces remaining</p>
+                <p class="h3 fw-bold mb-0">{{ summary.total_remaining }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted small mb-1">Fill rate</p>
+                <p class="h3 fw-bold mb-0">{{ summary.overall_fill_rate }}%</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section aria-labelledby="your-events-heading">
     <h2 id="your-events-heading" class="h5 fw-bold mb-3">Your events</h2>
 
@@ -46,6 +81,8 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-end text-nowrap">
+                                    <a href="{% url 'dashboard:attendees' event.pk %}" class="link-dark me-2">Attendees</a>
+                                    <span class="text-muted me-2" aria-hidden="true">&middot;</span>
                                     <a href="{% url 'dashboard:edit' event.pk %}" class="link-dark me-2">Edit</a>
                                     <span class="text-muted me-2" aria-hidden="true">&middot;</span>
                                     <a href="{% url 'dashboard:delete' event.pk %}" class="link-danger">Delete</a>
