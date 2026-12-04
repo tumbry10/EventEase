@@ -5,6 +5,13 @@ EventEase is a server-rendered Django web application for discovering, hosting, 
 ## Current Features
 
 - **Project Foundation (Phase 0):** Django 5.2 LTS monolith (`config`, `accounts`, `events`, `registrations`), environment-driven configuration via `python-decouple`, SQLite database, media/static handling, and responsive base layout with Bootstrap 5.3.
+- **Accounts and Roles (Phase 1):**
+  - Sign up with first name, last name, email, password (with confirmation) and a role: *attend events* or *host events*.
+  - Log in with your email address (case-insensitive); log out via a secure POST button.
+  - Unique emails enforced; passwords checked by Django's password validators.
+  - Role-aware navbar (visitor: Log in / Sign up; logged in: name, Organiser badge for hosts, Log out).
+  - `organiser_required` access control for organiser-only pages (visitors are sent to log in, attendees get 403).
+  - User profiles and roles manageable in the Django admin.
 
 ## Tech Stack
 
@@ -33,6 +40,8 @@ copy .env.example .env
 python manage.py migrate
 python manage.py runserver
 ```
+
+To use the Django admin, create a superuser with `python manage.py createsuperuser` and visit `/admin/`.
 
 ## Running Tests
 
