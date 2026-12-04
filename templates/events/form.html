@@ -41,7 +41,9 @@
                             >
                         </div>
                     {% endif %}
-                    {% include "partials/form_field.html" with field=form.image %}
+                    <div class="file-input-wrap">
+                        {% include "partials/form_field.html" with field=form.image %}
+                    </div>
 
                     <div class="d-flex flex-wrap gap-2 pt-2">
                         <button type="submit" class="btn btn-dark px-4">{{ submit_label }}</button>

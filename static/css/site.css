@@ -4,6 +4,27 @@ body {
     background-color: #f8f9fa;
 }
 
+.skip-link {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1080;
+    padding: 0.5rem 1rem;
+    background-color: #212529;
+    color: #ffffff;
+    border-radius: 0.375rem;
+    text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #212529;
+    outline-offset: 2px;
+}
+
 .event-card-img {
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -17,4 +38,12 @@ body {
     object-fit: cover;
     width: 100%;
     background-color: #e9ecef;
+}
+
+.text-break-anywhere {
+    overflow-wrap: anywhere;
+}
+
+.file-input-wrap {
+    overflow-wrap: anywhere;
 }
