@@ -10,21 +10,27 @@ from accounts.permissions import organiser_required
 
 from .forms import EventForm
 from .models import Event
+from .selectors import (
+    event_stats,
+    organiser_events_with_counts,
+    organiser_summary,
+    with_active_counts,
+)
 
 EVENTS_PER_PAGE = 9
+ATTENDEES_PER_PAGE = 20
 
 
 def home(request):
-    upcoming_events = (
-        Event.objects.select_related('organiser')
-        .filter(start_datetime__gt=timezone.now())[:3]
-    )
+    upcoming_events = with_active_counts(
+        Event.objects.select_related('organiser').filter(start_datetime__gt=timezone.now())
+    )[:3]
     return render(request, 'events/home.html', {'upcoming_events': upcoming_events})
 
 
 def event_list(request):
-    queryset = Event.objects.select_related('organiser').filter(
-        start_datetime__gt=timezone.now()
+    queryset = with_active_counts(
+        Event.objects.select_related('organiser').filter(start_datetime__gt=timezone.now())
     )
 
     q = request.GET.get('q', '').strip()
@@ -79,8 +85,13 @@ def event_detail(request, pk):
 @login_required
 @organiser_required
 def dashboard(request):
-    events = Event.objects.filter(organiser=request.user).order_by('-start_datetime')
-    return render(request, 'events/dashboard.html', {'events': events})
+    events = list(organiser_events_with_counts(request.user))
+    summary = organiser_summary(request.user, events=events)
+    return render(
+        request,
+        'events/dashboard.html',
+        {'events': events, 'summary': summary},
+    )
 
 
 @login_required
@@ -142,3 +153,35 @@ def event_delete(request, pk):
         return redirect('dashboard:home')
 
     return render(request, 'events/confirm_delete.html', {'event': event})
+
+
+@login_required
+@organiser_required
+def event_attendees(request, pk):
+    event = get_object_or_404(Event, pk=pk, organiser=request.user)
+    stats = event_stats(event)
+
+    active_qs = (
+        event.registrations.select_related('user')
+        .filter(status='active')
+        .order_by('created_at')
+    )
+    paginator = Paginator(active_qs, ATTENDEES_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    cancelled_registrations = (
+        event.registrations.select_related('user')
+        .filter(status='cancelled')
+        .order_by('-cancelled_at')
+    )
+
+    return render(
+        request,
+        'events/attendees.html',
+        {
+            'event': event,
+            'stats': stats,
+            'page_obj': page_obj,
+            'cancelled_registrations': cancelled_registrations,
+        },
+    )
