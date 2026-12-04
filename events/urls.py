@@ -7,3 +7,4 @@ app_name = 'events'
 urlpatterns = [
     path('', views.home, name='home'),
 ]
+
