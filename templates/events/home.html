@@ -30,9 +30,9 @@
 
         <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'events:list' %}" class="btn btn-dark px-4">Browse events</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'events:list' %}" class="btn btn-outline-dark px-4">Host an event</a>
-            {% else %}
+            {% if user.is_authenticated and user.profile.is_organiser %}
+                <a href="{% url 'dashboard:create' %}" class="btn btn-outline-dark px-4">Host an event</a>
+            {% elif not user.is_authenticated %}
                 <a href="{% url 'accounts:signup' %}" class="btn btn-outline-dark px-4">Host an event</a>
             {% endif %}
         </div>

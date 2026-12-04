@@ -18,12 +18,16 @@ class SignUpViewTests(TestCase):
         self.assertNotContains(response, 'id="login-heading"')
         self.assertContains(response, reverse('accounts:login'))
 
-    def test_post_creates_user_logs_in_and_redirects(self):
+    def test_post_host_creates_user_logs_in_and_redirects_to_dashboard(self):
         response = self.client.post(self.url, signup_data(role='host'))
-        self.assertRedirects(response, reverse('events:list'))
+        self.assertRedirects(response, reverse('dashboard:home'))
         user = User.objects.get(email='tariro@example.com')
         self.assertTrue(user.profile.is_organiser)
         self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+
+    def test_post_attendee_redirects_to_event_list(self):
+        response = self.client.post(self.url, signup_data(role='attend'))
+        self.assertRedirects(response, reverse('events:list'))
 
     def test_welcome_message_shown(self):
         response = self.client.post(self.url, signup_data(), follow=True)
@@ -123,10 +127,12 @@ class NavbarTests(TestCase):
         self.assertNotContains(response, 'Organiser</span>')
         self.assertNotContains(response, reverse('accounts:signup'))
 
-    def test_organiser_sees_badge(self):
+    def test_organiser_sees_badge_and_dashboard_links(self):
         self.client.force_login(make_user(organiser=True))
         response = self.client.get(self.home)
         self.assertContains(response, 'Organiser</span>')
+        self.assertContains(response, reverse('dashboard:home'))
+        self.assertContains(response, reverse('dashboard:create'))
 
     def test_user_without_profile_renders(self):
         self.client.force_login(make_user(organiser=None))

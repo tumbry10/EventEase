@@ -18,6 +18,12 @@ EventEase is a server-rendered Django web application for discovering, hosting, 
   - Paginated upcoming events listing (`/events/`, 9 per page) with keyword search across title, description and location, plus an on-or-after date filter.
   - Event details page (`/events/<id>/`) with full metadata, organiser name, capacity progress bar, placeholder image fallback when no image is uploaded, and closed notice for past events.
   - Idempotent `python manage.py seed_demo` command to populate a demo organiser, sample attendees, 11 upcoming events, and 2 past events.
+- **Organiser Event Management (Phase 3):**
+  - Organiser dashboard (`/dashboard/`) listing the organiser's own events with date, registered/capacity counts, upcoming/past status, and Edit/Delete actions.
+  - Create and edit event forms (`/dashboard/events/new/`, `/dashboard/events/<id>/edit/`) with separate date and time inputs, future-date validation on create, capacity floor validation on edit, and optional JPEG/PNG image uploads up to 2 MB.
+  - Confirmation-gated, POST-only event deletion (`/dashboard/events/<id>/delete/`).
+  - Strict access control: visitors redirect to login, attendees receive 403, and non-owning organisers receive 404.
+  - Organiser sign-up/login redirects to `/dashboard/`, with Dashboard and Create event links in the navbar.
 
 ## Tech Stack
 

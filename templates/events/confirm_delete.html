@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Delete event | EventEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-12 col-md-8 col-lg-6">
+        <section class="card shadow-sm" aria-labelledby="delete-heading">
+            <div class="card-body p-4">
+                <h1 id="delete-heading" class="h3 fw-bold mb-3">Delete event</h1>
+                <p class="mb-2">
+                    Are you sure you want to permanently delete <strong>{{ event.title }}</strong>?
+                </p>
+                <p class="text-muted small mb-3">
+                    {{ event.start_datetime|date:"D, j M Y · H:i" }} &middot; {{ event.location }}
+                </p>
+
+                {% if event.active_count %}
+                    <div class="alert alert-warning" role="alert">
+                        This event currently has {{ event.active_count }} active
+                        registration{{ event.active_count|pluralize }}. Deleting it will remove all
+                        associated registrations.
+                    </div>
+                {% endif %}
+
+                <form method="post" class="d-flex flex-wrap gap-2 pt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4">Delete event</button>
+                    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
