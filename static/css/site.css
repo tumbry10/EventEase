@@ -4,3 +4,17 @@ body {
     background-color: #f8f9fa;
 }
 
+.event-card-img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    width: 100%;
+    background-color: #e9ecef;
+}
+
+.event-detail-img {
+    aspect-ratio: 16 / 9;
+    max-height: 420px;
+    object-fit: cover;
+    width: 100%;
+    background-color: #e9ecef;
+}
