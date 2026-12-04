@@ -110,3 +110,4 @@ class EmailAuthenticationForm(BootstrapFormMixin, AuthenticationForm):
         if username:
             self.cleaned_data['username'] = username.strip().lower()
         return super().clean()
+

@@ -8,3 +8,4 @@ def role_redirect_url(user):
     ``dashboard:home`` (Phase 3). Until those pages exist both roles land on the homepage.
     """
     return reverse('events:home')
+
