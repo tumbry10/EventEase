@@ -129,8 +129,8 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 LOGIN_URL = 'accounts:login'
-LOGIN_REDIRECT_URL = 'events:list'
-LOGOUT_REDIRECT_URL = 'events:list'
+LOGIN_REDIRECT_URL = 'events:home'  # becomes events:list in Phase 2
+LOGOUT_REDIRECT_URL = 'events:home'
 
 MESSAGE_TAGS = {
     message_constants.DEBUG: 'secondary',
