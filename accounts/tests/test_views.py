@@ -118,25 +118,43 @@ class NavbarTests(TestCase):
         self.assertContains(response, reverse('accounts:login'))
         self.assertContains(response, reverse('accounts:signup'))
         self.assertNotContains(response, 'Log out')
+        self.assertNotContains(response, 'id="userMenuButton"')
 
-    def test_attendee_sees_name_and_logout(self):
-        self.client.force_login(make_user(organiser=False, first_name='Rudo'))
+    def test_attendee_sees_user_dropdown_initials_and_logout(self):
+        self.client.force_login(make_user(organiser=False, first_name='Rudo', last_name='Moyo'))
         response = self.client.get(self.home)
-        self.assertContains(response, 'Rudo')
+        self.assertContains(response, 'id="userMenuButton"')
+        self.assertContains(response, '>RM</span>')
+        self.assertContains(response, 'Rudo Moyo')
+        self.assertContains(response, reverse('registrations:mine'))
         self.assertContains(response, 'Log out')
         self.assertNotContains(response, 'Organiser</span>')
+        self.assertNotContains(response, reverse('dashboard:home'))
         self.assertNotContains(response, reverse('accounts:signup'))
 
-    def test_organiser_sees_badge_and_dashboard_links(self):
+    def test_initials_fallback_to_username_when_names_blank(self):
+        self.client.force_login(make_user('tariro@example.com', organiser=False, first_name='', last_name=''))
+        response = self.client.get(self.home)
+        self.assertContains(response, '>T</span>')
+
+    def test_organiser_sees_badge_and_dashboard_links_in_dropdown(self):
         self.client.force_login(make_user(organiser=True))
         response = self.client.get(self.home)
+        self.assertContains(response, 'id="userMenuButton"')
         self.assertContains(response, 'Organiser</span>')
         self.assertContains(response, reverse('dashboard:home'))
         self.assertContains(response, reverse('dashboard:create'))
+
+    def test_dropdown_marks_active_route_with_aria_current(self):
+        self.client.force_login(make_user(organiser=True))
+        response = self.client.get(reverse('dashboard:home'))
+        self.assertContains(response, 'class="dropdown-item d-flex align-items-center gap-2 active"')
+        self.assertContains(response, 'aria-current="page"')
 
     def test_user_without_profile_renders(self):
         self.client.force_login(make_user(organiser=None))
         response = self.client.get(self.home)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="userMenuButton"')
         self.assertContains(response, 'Log out')
 

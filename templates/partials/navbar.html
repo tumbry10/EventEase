@@ -1,20 +1,107 @@
 {% with current=request.resolver_match.view_name %}
-<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom" aria-label="Main navigation">
+<nav class="navbar navbar-expand-lg navbar-light navbar-modern sticky-top border-bottom" aria-label="Main navigation">
     <div class="container">
-        <a class="navbar-brand fw-semibold" href="{% url 'events:home' %}">EventEase</a>
-        <button
-            class="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar"
-            aria-expanded="false"
-            aria-label="Toggle navigation"
-        >
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <a class="navbar-brand fw-bold" href="{% url 'events:home' %}">EventEase</a>
+
+        <div class="d-flex align-items-center gap-2 order-lg-last">
+            {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button
+                        type="button"
+                        class="btn user-menu-trigger d-inline-flex align-items-center gap-1 p-1 rounded-pill"
+                        id="userMenuButton"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Account menu for {{ user.get_full_name|default:user.get_username }}"
+                    >
+                        <span class="user-avatar" aria-hidden="true">{% if user.first_name and user.last_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% elif user.first_name %}{{ user.first_name|slice:":1"|upper }}{% else %}{{ user.get_username|slice:":1"|upper }}{% endif %}</span>
+                        <svg class="user-menu-caret text-secondary" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu" aria-labelledby="userMenuButton">
+                        <li class="user-dropdown-header px-3 py-2">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <span class="fw-semibold text-body text-truncate">{{ user.get_full_name|default:user.get_username }}</span>
+                                {% if user.profile.is_organiser %}
+                                    <span class="badge text-bg-dark flex-shrink-0">Organiser</span>
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted text-truncate">{{ user.email|default:user.get_username }}</div>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a
+                                class="dropdown-item d-flex align-items-center gap-2{% if current == 'registrations:mine' %} active{% endif %}"
+                                href="{% url 'registrations:mine' %}"
+                                {% if current == 'registrations:mine' %}aria-current="page"{% endif %}
+                            >
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <path d="M2.5 4.5A1.5 1.5 0 0 1 4 3h8a1.5 1.5 0 0 1 1.5 1.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-2a1.5 1.5 0 0 0 0-3v-2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                                </svg>
+                                <span>My registrations</span>
+                            </a>
+                        </li>
+                        {% if user.profile.is_organiser %}
+                            <li>
+                                <a
+                                    class="dropdown-item d-flex align-items-center gap-2{% if current == 'dashboard:home' %} active{% endif %}"
+                                    href="{% url 'dashboard:home' %}"
+                                    {% if current == 'dashboard:home' %}aria-current="page"{% endif %}
+                                >
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                                        <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                                        <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                                        <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    class="dropdown-item d-flex align-items-center gap-2{% if current == 'dashboard:create' %} active{% endif %}"
+                                    href="{% url 'dashboard:create' %}"
+                                    {% if current == 'dashboard:create' %}aria-current="page"{% endif %}
+                                >
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/>
+                                        <path d="M8 5.25v5.5M5.25 8h5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                                    </svg>
+                                    <span>Create event</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item user-dropdown-logout d-flex align-items-center gap-2">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M6 2.5H3.5A1.5 1.5 0 0 0 2 4v8a1.5 1.5 0 0 0 1.5 1.5H6M10.5 11.5 14 8l-3.5-3.5M14 8H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Log out</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            {% endif %}
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+
         <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-2 py-2 py-lg-0">
+            <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1 py-2 py-lg-0">
                 <li class="nav-item">
                     <a
                         class="nav-link{% if current == 'events:list' %} active fw-semibold{% endif %}"
@@ -22,45 +109,9 @@
                         {% if current == 'events:list' %}aria-current="page"{% endif %}
                     >Events</a>
                 </li>
-                {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a
-                            class="nav-link{% if current == 'registrations:mine' %} active fw-semibold{% endif %}"
-                            href="{% url 'registrations:mine' %}"
-                            {% if current == 'registrations:mine' %}aria-current="page"{% endif %}
-                        >My registrations</a>
-                    </li>
-                    {% if user.profile.is_organiser %}
-                        <li class="nav-item">
-                            <a
-                                class="nav-link{% if current == 'dashboard:home' %} active fw-semibold{% endif %}"
-                                href="{% url 'dashboard:home' %}"
-                                {% if current == 'dashboard:home' %}aria-current="page"{% endif %}
-                            >Dashboard</a>
-                        </li>
-                        <li class="nav-item">
-                            <a
-                                class="nav-link{% if current == 'dashboard:create' %} active fw-semibold{% endif %}"
-                                href="{% url 'dashboard:create' %}"
-                                {% if current == 'dashboard:create' %}aria-current="page"{% endif %}
-                            >Create event</a>
-                        </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <span class="navbar-text text-body">
-                            {{ user.get_short_name|default:user.get_username }}
-                            {% if user.profile.is_organiser %}
-                                <span class="badge text-bg-dark ms-1">Organiser</span>
-                            {% endif %}
-                        </span>
-                    </li>
-                    <li class="nav-item">
-                        <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-dark btn-sm">Log out</button>
-                        </form>
-                    </li>
-                {% else %}
+            </ul>
+            {% if not user.is_authenticated %}
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2 pb-2 pb-lg-0">
                     <li class="nav-item">
                         <a
                             class="nav-link{% if current == 'accounts:login' %} active fw-semibold{% endif %}"
@@ -71,8 +122,8 @@
                     <li class="nav-item">
                         <a class="btn btn-dark btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a>
                     </li>
-                {% endif %}
-            </ul>
+                </ul>
+            {% endif %}
         </div>
     </div>
 </nav>
