@@ -200,3 +200,33 @@ class EventAttendeesViewTests(TestCase):
         self.assertEqual(len(page2.context['page_obj']), 2)
         self.assertFalse(page2.context['page_obj'].has_next())
 
+    def test_delete_with_registrations_warns_and_cascades_br08(self):
+        register_user(self.alice, self.event)
+        register_user(self.bob, self.event)
+
+        delete_url = reverse('dashboard:delete', args=[self.event.pk])
+        confirm = self.client.get(delete_url)
+        self.assertEqual(confirm.status_code, 200)
+        self.assertContains(confirm, 'This event currently has 2 active')
+        self.assertEqual(Registration.objects.filter(event=self.event).count(), 2)
+
+        response = self.client.post(delete_url, follow=True)
+        self.assertRedirects(response, reverse('dashboard:home'))
+        self.assertFalse(Event.objects.filter(pk=self.event.pk).exists())
+        self.assertEqual(Registration.objects.count(), 0)
+
+    def test_event_detail_and_delete_use_bounded_queries(self):
+        register_user(self.alice, self.event)
+        register_user(self.bob, self.event)
+
+        # Detail for anonymous user: 1 query (annotated event + organiser)
+        anon_client = self.client_class()
+        with self.assertNumQueries(1):
+            resp = anon_client.get(reverse('events:detail', args=[self.event.pk]))
+        self.assertEqual(resp.status_code, 200)
+
+        # Delete confirmation for logged-in organiser: session + user + profile + annotated event
+        with self.assertNumQueries(4):
+            resp = self.client.get(reverse('dashboard:delete', args=[self.event.pk]))
+        self.assertEqual(resp.status_code, 200)
+
