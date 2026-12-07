@@ -37,6 +37,11 @@ EventEase is a server-rendered Django web application for discovering, hosting, 
   - Custom `403.html` and `404.html` error pages extending `base.html`.
   - SVG favicon, skip-to-main-content link, visible `:focus-visible` keyboard outlines, and active navbar `aria-current="page"` indicators.
   - Accessible form fields (`aria-invalid="true"`, required markers, `role="alert"` error feedback) and responsive long-text / file-input wrapping across phone, tablet, and desktop widths.
+- **Hardening and Quality (Phase 7):**
+  - Annotated active-count fetches on event detail, edit, and delete views with query-count assertions (`assertNumQueries`) and zero N+1 queries across the application.
+  - End-to-end integration tests for all four core journeys (publish, register, cancel & reactivate, monitor) plus full view-level coverage of BR-01 to BR-09 (133 passing tests).
+  - `python manage.py seed_demo --refresh-dates` option to keep demo event dates current without duplicating data.
+  - Test-only fast password hasher and `.gitattributes` line-ending normalisation.
 
 ## Tech Stack
 
@@ -67,7 +72,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Demo organiser credentials created by `seed_demo`: `tariro@eventease.local` / `DemoPassword123!`.
+Demo organiser credentials created by `seed_demo`: `tariro@eventease.local` / `DemoPassword123!`. Run `python manage.py seed_demo --refresh-dates` anytime to reset demo event dates relative to today.
 
 To use the Django admin, create a superuser with `python manage.py createsuperuser` and visit `/admin/`.
 
