@@ -68,7 +68,10 @@ def event_list(request):
 
 
 def event_detail(request, pk):
-    event = get_object_or_404(Event.objects.select_related('organiser'), pk=pk)
+    event = get_object_or_404(
+        with_active_counts(Event.objects.select_related('organiser')),
+        pk=pk,
+    )
     is_registered = False
     if request.user.is_authenticated:
         is_registered = event.registrations.filter(
@@ -119,7 +122,10 @@ def event_create(request):
 @login_required
 @organiser_required
 def event_edit(request, pk):
-    event = get_object_or_404(Event, pk=pk, organiser=request.user)
+    event = get_object_or_404(
+        with_active_counts(Event.objects.filter(organiser=request.user)),
+        pk=pk,
+    )
     if request.method == 'POST':
         form = EventForm(request.POST, request.FILES, instance=event)
         if form.is_valid():
@@ -145,7 +151,10 @@ def event_edit(request, pk):
 @login_required
 @organiser_required
 def event_delete(request, pk):
-    event = get_object_or_404(Event, pk=pk, organiser=request.user)
+    event = get_object_or_404(
+        with_active_counts(Event.objects.filter(organiser=request.user)),
+        pk=pk,
+    )
     if request.method == 'POST':
         title = event.title
         event.delete()
