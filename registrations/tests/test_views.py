@@ -111,3 +111,34 @@ class RegistrationViewTests(TestCase):
         self.assertRedirects(response, self.mine_url)
         self.assertEqual(self.event.active_count, 0)
 
+    def test_register_post_on_past_event_rejected_br06(self):
+        past = make_event(self.organiser, title='Past Talk', capacity=5, days=-2)
+        self.client.force_login(self.alice)
+        response = self.client.post(
+            reverse('registrations:register', args=[past.pk]),
+            follow=True,
+        )
+        self.assertRedirects(response, reverse('events:detail', args=[past.pk]))
+        self.assertContains(response, 'This event has already started or ended.')
+        self.assertFalse(Registration.objects.filter(user=self.alice, event=past).exists())
+
+    def test_cancel_get_and_post_on_past_event_rejected_br06(self):
+        past = make_event(self.organiser, title='Past Talk', capacity=5, days=-2)
+        reg = Registration.objects.create(user=self.alice, event=past)
+        self.client.force_login(self.alice)
+
+        get_resp = self.client.get(
+            reverse('registrations:cancel', args=[past.pk]),
+            follow=True,
+        )
+        self.assertRedirects(get_resp, reverse('events:detail', args=[past.pk]))
+        self.assertContains(get_resp, 'Registrations cannot be cancelled after an event has started.')
+
+        post_resp = self.client.post(
+            reverse('registrations:cancel', args=[past.pk]),
+            follow=True,
+        )
+        self.assertRedirects(post_resp, reverse('events:detail', args=[past.pk]))
+        reg.refresh_from_db()
+        self.assertEqual(reg.status, Registration.Status.ACTIVE)
+

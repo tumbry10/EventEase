@@ -134,8 +134,16 @@ PAST_EVENTS = [
 class Command(BaseCommand):
     help = 'Seed idempotent demo users (organiser + attendees) and sample events.'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--refresh-dates',
+            action='store_true',
+            help='Reset seeded demo event dates relative to now without duplicating records.',
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        refresh_dates = options['refresh_dates']
         organiser = None
         users_created = 0
 
@@ -162,6 +170,7 @@ class Command(BaseCommand):
 
         now = timezone.now().replace(minute=0, second=0, microsecond=0)
         events_created = 0
+        events_refreshed = 0
 
         events_by_title = {}
         for title, description, location, day_offset, hour, capacity in (
@@ -181,6 +190,10 @@ class Command(BaseCommand):
             events_by_title[title] = event
             if created:
                 events_created += 1
+            elif refresh_dates:
+                event.start_datetime = start_dt
+                event.save(update_fields=['start_datetime'])
+                events_refreshed += 1
 
         Registration = apps.get_model('registrations', 'Registration')
         attendees = {
@@ -217,10 +230,12 @@ class Command(BaseCommand):
                 if created:
                     regs_created += 1
 
+        refresh_note = f', {events_refreshed} event date(s) refreshed' if refresh_dates else ''
         self.stdout.write(
             self.style.SUCCESS(
                 f'Demo seed complete: {users_created} user(s) created, '
-                f'{events_created} event(s) created, {regs_created} registration(s) created. '
+                f'{events_created} event(s) created, {regs_created} registration(s) created'
+                f'{refresh_note}. '
                 f'Demo organiser: tariro@eventease.local / {DEMO_PASSWORD}'
             )
         )
