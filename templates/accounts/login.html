@@ -5,23 +5,32 @@
 {% block content %}
 <div class="row justify-content-center py-3">
     <div class="col-12 col-md-7 col-lg-5">
-        <section class="card shadow-sm" aria-labelledby="login-heading">
-            <div class="card-body p-4">
-                <h1 id="login-heading" class="h3 fw-bold mb-3">Log in</h1>
+        <section class="card" aria-labelledby="login-heading">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <span class="ee-brand-mark ee-brand-mark-lg mb-3" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 16 16" fill="none">
+                            <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h1 id="login-heading" class="h3 fw-bold mb-1">Log in</h1>
+                    <p class="text-muted small mb-0">Welcome back to EventEase</p>
+                </div>
                 <form method="post" action="{% url 'accounts:login' %}" novalidate>
                     {% csrf_token %}
                     {% for error in form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        <div class="alert alert-danger ee-alert" role="alert">{{ error }}</div>
                     {% endfor %}
                     {% for field in form %}
                         {% include "partials/form_field.html" %}
                     {% endfor %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-dark w-100">Log in</button>
+                    <button type="submit" class="btn btn-ee-primary w-100 py-2 mt-1">Log in</button>
                 </form>
-                <p class="text-muted small text-center mt-3 mb-0">
+                <p class="text-muted small text-center mt-4 mb-0">
                     Don't have an account?
-                    <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign up</a>
+                    <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="ee-link-primary">Sign up</a>
                 </p>
             </div>
         </section>

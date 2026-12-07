@@ -1,7 +1,15 @@
 {% with current=request.resolver_match.view_name %}
 <nav class="navbar navbar-expand-lg navbar-light navbar-modern sticky-top border-bottom" aria-label="Main navigation">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{% url 'events:home' %}">EventEase</a>
+        <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" href="{% url 'events:home' %}">
+            <span class="ee-brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <span>EventEase</span>
+        </a>
 
         <div class="d-flex align-items-center gap-2 order-lg-last">
             {% if user.is_authenticated %}
@@ -120,7 +128,7 @@
                         >Log in</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-dark btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a>
+                        <a class="btn btn-ee-primary btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a>
                     </li>
                 </ul>
             {% endif %}

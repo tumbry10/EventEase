@@ -6,14 +6,14 @@
 {% block content %}
 <nav aria-label="Breadcrumb" class="mb-3">
     <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item"><a href="{% url 'events:list' %}" class="link-dark">Events</a></li>
-        <li class="breadcrumb-item active" aria-current="page">{{ event.title }}</li>
+        <li class="breadcrumb-item"><a href="{% url 'events:list' %}" class="ee-link-primary">Events</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">{{ event.title }}</li>
     </ol>
 </nav>
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-12 col-lg-8">
-        <div class="card shadow-sm overflow-hidden mb-4">
+        <div class="card overflow-hidden mb-4">
             {% if event.image %}
                 <img src="{{ event.image.url }}" class="event-detail-img" alt="{{ event.title }}">
             {% else %}
@@ -24,32 +24,52 @@
         <h1 class="h2 fw-bold mb-3 text-break-anywhere">{{ event.title }}</h1>
 
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
-                {{ event.start_datetime|date:"D, j M Y · H:i" }}
+            <span class="ee-meta-pill">
+                <svg class="text-muted flex-shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>{{ event.start_datetime|date:"D, j M Y · H:i" }}</span>
             </span>
-            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
-                {{ event.location }}
+            <span class="ee-meta-pill">
+                <svg class="text-muted flex-shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 14s4.5-3.6 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 10.4 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    <circle cx="8" cy="6.5" r="1.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span>{{ event.location }}</span>
             </span>
-            <span class="badge rounded-pill text-bg-light border text-body fw-normal px-3 py-2">
-                Hosted by {{ event.organiser.get_full_name|default:event.organiser.get_username }}
+            <span class="ee-meta-pill">
+                <span class="user-avatar user-avatar-sm" aria-hidden="true">{% if event.organiser.first_name and event.organiser.last_name %}{{ event.organiser.first_name|slice:":1"|upper }}{{ event.organiser.last_name|slice:":1"|upper }}{% elif event.organiser.first_name %}{{ event.organiser.first_name|slice:":1"|upper }}{% else %}{{ event.organiser.get_username|slice:":1"|upper }}{% endif %}</span>
+                <span>Hosted by {{ event.organiser.get_full_name|default:event.organiser.get_username }}</span>
             </span>
         </div>
 
-        <section aria-labelledby="about-heading">
-            <h2 id="about-heading" class="h5 fw-bold mb-2">About this event</h2>
-            <div class="text-body text-break-anywhere">{{ event.description|linebreaks }}</div>
+        <section class="card" aria-labelledby="about-heading">
+            <div class="card-body p-4">
+                <h2 id="about-heading" class="h5 fw-bold mb-3">About this event</h2>
+                <div class="text-body text-break-anywhere lh-lg">{{ event.description|linebreaks }}</div>
+            </div>
         </section>
     </div>
 
     <div class="col-12 col-lg-4">
-        <aside class="card shadow-sm" aria-labelledby="registration-heading">
+        <aside class="card ee-sticky-sidebar" aria-labelledby="registration-heading">
             <div class="card-body p-4">
-                <h2 id="registration-heading" class="h5 fw-bold mb-2">Registration</h2>
-                <p class="text-muted small mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 id="registration-heading" class="h5 fw-bold mb-0">Registration</h2>
+                    {% if event.is_past %}
+                        <span class="badge rounded-pill badge-soft-secondary">Ended</span>
+                    {% elif event.is_full %}
+                        <span class="badge rounded-pill badge-soft-secondary">Full</span>
+                    {% else %}
+                        <span class="badge rounded-pill badge-soft-success">Open</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-2 tabular-nums">
                     {{ event.active_count }} of {{ event.capacity }} spaces taken
                 </p>
                 <div
-                    class="progress mb-3"
+                    class="progress mb-4"
                     role="progressbar"
                     aria-label="Event capacity filled"
                     aria-valuenow="{{ event.fill_rate }}"
@@ -57,49 +77,55 @@
                     aria-valuemax="100"
                     style="height: 8px;"
                 >
-                    <div class="progress-bar bg-dark" style="width: {{ event.fill_rate }}%;"></div>
+                    <div class="progress-bar progress-bar-ee" style="width: {{ event.fill_rate }}%;"></div>
                 </div>
 
                 {% if event.is_past %}
-                    <div class="alert alert-secondary mb-0" role="status">
+                    <div class="alert alert-secondary ee-alert mb-0" role="status">
                         This event has ended.
                     </div>
                 {% elif not user.is_authenticated %}
                     <a
                         href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
-                        class="btn btn-dark w-100"
-                    >
-                        Register
-                    </a>
-                    <p class="text-muted small mt-2 mb-0">
+                        class="btn btn-ee-primary w-100 py-2"
+                    >Register</a>
+                    <p class="text-muted small text-center mt-2 mb-0">
                         Log in or sign up to reserve your space.
                     </p>
                 {% elif user == event.organiser %}
-                    <p class="text-muted small mb-0">
-                        You are organising this event.
-                    </p>
+                    <div class="p-3 rounded-3 mb-3" style="background-color: var(--ee-primary-soft); border: 1px solid var(--ee-primary-soft-border);">
+                        <p class="small fw-medium mb-0" style="color: var(--ee-primary);">
+                            You are organising this event.
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'dashboard:attendees' event.pk %}" class="btn btn-ee-primary btn-sm flex-grow-1">Attendees</a>
+                        <a href="{% url 'dashboard:edit' event.pk %}" class="btn btn-ee-outline btn-sm flex-grow-1">Edit event</a>
+                    </div>
                 {% elif is_registered %}
-                    <p class="text-success small fw-medium mb-2">
-                        You are registered for this event.
-                    </p>
+                    <div class="p-3 rounded-3 mb-3" style="background-color: var(--ee-emerald-soft); border: 1px solid #a7f3d0;">
+                        <p class="small fw-medium mb-0 d-flex align-items-center gap-2" style="color: #047857;">
+                            <svg class="flex-shrink-0" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M5.5 8.25 7.25 10 10.75 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>You are registered for this event.</span>
+                        </p>
+                    </div>
                     <a
                         href="{% url 'registrations:cancel' event.pk %}"
                         class="btn btn-outline-danger w-100"
-                    >
-                        Cancel registration
-                    </a>
+                    >Cancel registration</a>
                 {% elif event.is_full %}
-                    <button type="button" class="btn btn-secondary w-100" disabled>
+                    <button type="button" class="btn btn-secondary w-100 py-2" disabled>
                         Event full
                     </button>
                 {% else %}
                     <form method="post" action="{% url 'registrations:register' event.pk %}">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-dark w-100">
-                            Register
-                        </button>
+                        <button type="submit" class="btn btn-ee-primary w-100 py-2">Register</button>
                     </form>
-                    <p class="text-muted small mt-2 mb-0">
+                    <p class="text-muted small text-center mt-2 mb-0 tabular-nums">
                         {{ event.spaces_remaining }} space{{ event.spaces_remaining|pluralize }} remaining.
                     </p>
                 {% endif %}
@@ -108,4 +134,3 @@
     </div>
 </div>
 {% endblock %}
-

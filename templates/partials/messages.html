@@ -1,11 +1,10 @@
 {% if messages %}
-    <div class="mb-3" aria-live="polite">
+    <div class="mb-4" aria-live="polite">
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                {{ message }}
+            <div class="alert alert-{{ message.tags|default:'info' }} ee-alert alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <span class="flex-grow-1">{{ message }}</span>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         {% endfor %}
     </div>
 {% endif %}
-

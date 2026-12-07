@@ -5,14 +5,21 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12 col-lg-8">
+        <nav aria-label="Breadcrumb" class="mb-3">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="ee-link-primary">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ page_heading }}</li>
+            </ol>
+        </nav>
+
         <h1 class="h2 fw-bold mb-3">{{ page_heading }}</h1>
 
-        <section class="card shadow-sm">
-            <div class="card-body p-4">
+        <section class="card">
+            <div class="card-body p-4 p-sm-5">
                 <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
                     {% for error in form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        <div class="alert alert-danger ee-alert" role="alert">{{ error }}</div>
                     {% endfor %}
 
                     {% include "partials/form_field.html" with field=form.title %}
@@ -31,13 +38,13 @@
                     {% include "partials/form_field.html" with field=form.capacity %}
 
                     {% if event and event.image %}
-                        <div class="mb-2">
-                            <p class="form-label mb-1">Current image</p>
+                        <div class="mb-3">
+                            <p class="form-label mb-2">Current image</p>
                             <img
                                 src="{{ event.image.url }}"
                                 alt="{{ event.title }}"
-                                class="rounded border"
-                                style="max-height: 140px; width: auto;"
+                                class="rounded-3 border"
+                                style="max-height: 150px; width: auto;"
                             >
                         </div>
                     {% endif %}
@@ -45,9 +52,9 @@
                         {% include "partials/form_field.html" with field=form.image %}
                     </div>
 
-                    <div class="d-flex flex-wrap gap-2 pt-2">
-                        <button type="submit" class="btn btn-dark px-4">{{ submit_label }}</button>
-                        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top mt-4">
+                        <button type="submit" class="btn btn-ee-primary px-4">{{ submit_label }}</button>
+                        <a href="{% url 'dashboard:home' %}" class="btn btn-ee-outline px-4">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -55,4 +62,3 @@
     </div>
 </div>
 {% endblock %}
-

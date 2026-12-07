@@ -1,26 +1,47 @@
 {% load static %}
-<article class="card h-100 shadow-sm">
-    {% if event.image %}
-        <img src="{{ event.image.url }}" class="card-img-top event-card-img" alt="{{ event.title }}">
-    {% else %}
-        <img src="{% static 'img/placeholder-event.png' %}" class="card-img-top event-card-img" alt="{{ event.title }}">
-    {% endif %}
-    <div class="card-body d-flex flex-column">
-        <h3 class="h5 card-title fw-semibold mb-2">{{ event.title }}</h3>
-        <p class="card-text text-muted small mb-1">
-            {{ event.start_datetime|date:"D, j M Y · H:i" }}
-        </p>
-        <p class="card-text text-muted small mb-3">
-            {{ event.location }}
-        </p>
-        <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-2 border-top">
-            <span class="badge rounded-pill text-bg-light border text-body fw-normal">
+<article class="card ee-event-card h-100">
+    <div class="ee-card-media">
+        {% if event.image %}
+            <img src="{{ event.image.url }}" class="card-img-top event-card-img" alt="{{ event.title }}">
+        {% else %}
+            <img src="{% static 'img/placeholder-event.png' %}" class="card-img-top event-card-img" alt="{{ event.title }}">
+        {% endif %}
+        <span class="ee-card-badge tabular-nums">
+            {% if event.is_full %}
+                Full
+            {% else %}
                 {{ event.spaces_remaining }} space{{ event.spaces_remaining|pluralize }} left
+            {% endif %}
+        </span>
+    </div>
+    <div class="card-body d-flex flex-column p-4">
+        <h3 class="h5 card-title fw-semibold mb-2 text-break-anywhere">{{ event.title }}</h3>
+        <div class="d-flex flex-column gap-1 text-muted small mb-3">
+            <span class="d-inline-flex align-items-center gap-2">
+                <svg class="flex-shrink-0" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>{{ event.start_datetime|date:"D, j M Y · H:i" }}</span>
             </span>
-            <a href="{% url 'events:detail' event.pk %}" class="link-dark small fw-medium">
-                View details
+            <span class="d-inline-flex align-items-center gap-2">
+                <svg class="flex-shrink-0" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 14s4.5-3.6 4.5-7.5a4.5 4.5 0 1 0-9 0C3.5 10.4 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    <circle cx="8" cy="6.5" r="1.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span class="text-truncate">{{ event.location }}</span>
+            </span>
+        </div>
+        <div class="mt-auto d-flex justify-content-between align-items-center gap-2 pt-3 border-top">
+            <span class="small text-muted text-truncate">
+                By {{ event.organiser.get_short_name|default:event.organiser.get_username }}
+            </span>
+            <a href="{% url 'events:detail' event.pk %}" class="ee-link-primary small d-inline-flex align-items-center gap-1 stretched-link flex-shrink-0">
+                <span>View details</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </a>
         </div>
     </div>
 </article>
-

@@ -5,13 +5,22 @@
 {% block content %}
 <div class="row justify-content-center py-3">
     <div class="col-12 col-md-8 col-lg-6">
-        <section class="card shadow-sm" aria-labelledby="signup-heading">
-            <div class="card-body p-4">
-                <h1 id="signup-heading" class="h3 fw-bold mb-3">Create an account</h1>
+        <section class="card" aria-labelledby="signup-heading">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <span class="ee-brand-mark ee-brand-mark-lg mb-3" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 16 16" fill="none">
+                            <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M5 1.75v2.5M11 1.75v2.5M2 6.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h1 id="signup-heading" class="h3 fw-bold mb-1">Create an account</h1>
+                    <p class="text-muted small mb-0">Join to discover workshops or host your own events</p>
+                </div>
                 <form method="post" action="{% url 'accounts:signup' %}" novalidate>
                     {% csrf_token %}
                     {% for error in form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        <div class="alert alert-danger ee-alert" role="alert">{{ error }}</div>
                     {% endfor %}
                     <div class="row g-0 gx-sm-3">
                         <div class="col-12 col-sm-6">
@@ -26,11 +35,11 @@
                     {% include "partials/form_field.html" with field=form.password2 %}
                     {% include "partials/form_field.html" with field=form.role %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-                    <button type="submit" class="btn btn-dark w-100">Sign up</button>
+                    <button type="submit" class="btn btn-ee-primary w-100 py-2 mt-1">Sign up</button>
                 </form>
-                <p class="text-muted small text-center mt-3 mb-0">
+                <p class="text-muted small text-center mt-4 mb-0">
                     Already have an account?
-                    <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
+                    <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="ee-link-primary">Log in</a>
                 </p>
             </div>
         </section>

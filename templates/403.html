@@ -5,20 +5,25 @@
 {% block content %}
 <div class="row justify-content-center py-5">
     <div class="col-12 col-md-8 col-lg-6">
-        <section class="card shadow-sm text-center" aria-labelledby="error-403-heading">
+        <section class="card text-center" aria-labelledby="error-403-heading">
             <div class="card-body p-4 p-md-5">
-                <p class="text-muted small fw-semibold text-uppercase mb-2">Error 403</p>
+                <span class="ee-icon-badge ee-icon-badge-danger mb-3" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                        <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <p class="text-muted small fw-semibold text-uppercase mb-2" style="letter-spacing: 0.05em;">Error 403</p>
                 <h1 id="error-403-heading" class="h2 fw-bold mb-3">Access denied</h1>
                 <p class="text-muted mb-4">
                     You do not have permission to view this page.
                 </p>
                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                    <a href="{% url 'events:list' %}" class="btn btn-dark px-4">Browse events</a>
-                    <a href="{% url 'events:home' %}" class="btn btn-outline-secondary px-4">Go home</a>
+                    <a href="{% url 'events:list' %}" class="btn btn-ee-primary px-4">Browse events</a>
+                    <a href="{% url 'events:home' %}" class="btn btn-ee-outline px-4">Go home</a>
                 </div>
             </div>
         </section>
     </div>
 </div>
 {% endblock %}
-

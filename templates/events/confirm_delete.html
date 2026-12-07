@@ -5,9 +5,14 @@
 {% block content %}
 <div class="row justify-content-center py-3">
     <div class="col-12 col-md-8 col-lg-6">
-        <section class="card shadow-sm" aria-labelledby="delete-heading">
-            <div class="card-body p-4">
-                <h1 id="delete-heading" class="h3 fw-bold mb-3">Delete event</h1>
+        <section class="card" aria-labelledby="delete-heading">
+            <div class="card-body p-4 p-sm-5">
+                <span class="ee-icon-badge ee-icon-badge-danger mb-3" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="none">
+                        <path d="M2.5 4h11M6 4V2.75A.75.75 0 0 1 6.75 2h2.5a.75.75 0 0 1 .75.75V4M4 4l.7 9.1a1.25 1.25 0 0 0 1.25 1.15h4.1a1.25 1.25 0 0 0 1.25-1.15L12 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <h1 id="delete-heading" class="h3 fw-bold mb-2">Delete event</h1>
                 <p class="mb-2">
                     Are you sure you want to permanently delete <strong>{{ event.title }}</strong>?
                 </p>
@@ -16,7 +21,7 @@
                 </p>
 
                 {% if event.active_count %}
-                    <div class="alert alert-warning" role="alert">
+                    <div class="alert alert-warning ee-alert" role="alert">
                         This event currently has {{ event.active_count }} active
                         registration{{ event.active_count|pluralize }}. Deleting it will remove all
                         associated registrations.
@@ -26,11 +31,10 @@
                 <form method="post" class="d-flex flex-wrap gap-2 pt-2">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger px-4">Delete event</button>
-                    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <a href="{% url 'dashboard:home' %}" class="btn btn-ee-outline px-4">Cancel</a>
                 </form>
             </div>
         </section>
     </div>
 </div>
 {% endblock %}
-
