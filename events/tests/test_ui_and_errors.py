@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -43,4 +44,15 @@ class AccessibilityAndPolishTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'aria-invalid="true"')
         self.assertContains(response, 'role="alert"')
+
+
+class DeploymentSettingsTests(TestCase):
+    def test_pythonanywhere_static_media_and_proxy_settings(self):
+        self.assertEqual(settings.STATIC_URL, '/static/')
+        self.assertEqual(settings.MEDIA_URL, '/media/')
+        self.assertEqual(
+            settings.SECURE_PROXY_SSL_HEADER,
+            ('HTTP_X_FORWARDED_PROTO', 'https'),
+        )
+        self.assertEqual(settings.SECURE_REFERRER_POLICY, 'same-origin')
 

@@ -82,3 +82,75 @@ To use the Django admin, create a superuser with `python manage.py createsuperus
 python manage.py test
 ```
 
+## Deploying to PythonAnywhere
+
+PythonAnywhere provides a persistent filesystem (so `db.sqlite3` and uploaded `media/` images persist across reloads) and native WSGI + static file serving, so `gunicorn` and `whitenoise` are not required.
+
+### 1. Clone and set up the virtual environment (PythonAnywhere Bash console)
+
+```bash
+git clone -b deploy-pythonanywhere https://github.com/tumbry10/EventEase.git ~/EventEase
+cd ~/EventEase
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 2. Create `.env` in `~/EventEase/.env`
+
+Generate a production `SECRET_KEY`:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Create `~/EventEase/.env` with that key:
+
+```env
+SECRET_KEY=<paste-generated-secret-key>
+DEBUG=False
+ALLOWED_HOSTS=tumbry10.pythonanywhere.com
+CSRF_TRUSTED_ORIGINS=https://tumbry10.pythonanywhere.com
+```
+
+### 3. Migrate, collect static files, and seed demo data
+
+```bash
+python manage.py check --deploy
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py seed_demo
+```
+
+### 4. Configure the Web tab on PythonAnywhere
+
+1. Open the **Web** tab → **Add a new web app** → **Manual configuration** → **Python 3.12**.
+2. **Code** section:
+   - Source code: `/home/tumbry10/EventEase`
+   - Working directory: `/home/tumbry10/EventEase`
+3. **Virtualenv** section:
+   - Enter `/home/tumbry10/EventEase/.venv`
+4. **WSGI configuration file** (click the link in the Code section and replace its contents with):
+
+   ```python
+   import os
+   import sys
+
+   project_home = '/home/tumbry10/EventEase'
+   if project_home not in sys.path:
+       sys.path.insert(0, project_home)
+
+   os.environ['DJANGO_SETTINGS_MODULE'] = 'config.settings'
+
+   from django.core.wsgi import get_wsgi_application
+   application = get_wsgi_application()
+   ```
+
+5. **Static files** section — add two mappings:
+   - URL: `/static/` → Directory: `/home/tumbry10/EventEase/staticfiles`
+   - URL: `/media/` → Directory: `/home/tumbry10/EventEase/media`
+6. **Security** section: enable **Force HTTPS**.
+7. Click **Reload tumbry10.pythonanywhere.com** and visit `https://tumbry10.pythonanywhere.com/`.
+
+
