@@ -121,3 +121,84 @@ class EventFormTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn('image', form.errors)
 
+    def test_rejects_image_exceeding_max_dimensions(self):
+        oversized = make_image_file('PNG', 'wide.png', 'image/png', size=(4097, 100))
+        form = EventForm(data=valid_event_data(), files={'image': oversized})
+        self.assertFalse(form.is_valid())
+        self.assertIn('image', form.errors)
+
+    def test_rejects_short_or_symbol_only_title_and_location(self):
+        for bad_title in ('Hi', '---', '   !!  '):
+            with self.subTest(title=bad_title):
+                form = EventForm(data=valid_event_data(title=bad_title))
+                self.assertFalse(form.is_valid())
+                self.assertIn('title', form.errors)
+
+        for bad_location in ('X', '---'):
+            with self.subTest(location=bad_location):
+                form = EventForm(data=valid_event_data(location=bad_location))
+                self.assertFalse(form.is_valid())
+                self.assertIn('location', form.errors)
+
+    def test_description_length_bounds_and_trimming(self):
+        short_form = EventForm(data=valid_event_data(description='Too short'))
+        self.assertFalse(short_form.is_valid())
+        self.assertIn('description', short_form.errors)
+
+        long_form = EventForm(data=valid_event_data(description='a' * 5001))
+        self.assertFalse(long_form.is_valid())
+        self.assertIn('description', long_form.errors)
+
+        padded_form = EventForm(
+            data=valid_event_data(description='   Valid event description text.   ')
+        )
+        self.assertTrue(padded_form.is_valid(), padded_form.errors)
+        self.assertEqual(
+            padded_form.cleaned_data['description'], 'Valid event description text.'
+        )
+
+    def test_capacity_above_maximum_rejected(self):
+        form = EventForm(data=valid_event_data(capacity=10001))
+        self.assertFalse(form.is_valid())
+        self.assertIn('capacity', form.errors)
+
+    def test_edit_form_sets_capacity_widget_min_to_active_count(self):
+        event = make_event(self.organiser, capacity=20)
+        event._active_count = 7
+        form = EventForm(instance=event)
+        self.assertEqual(form.fields['capacity'].widget.attrs['min'], 7)
+
+    def test_edit_upcoming_event_cannot_move_start_into_past(self):
+        event = make_event(self.organiser, days=5)
+        past = timezone.localtime(timezone.now() - timedelta(days=1))
+        form = EventForm(
+            data=valid_event_data(
+                start_date=past.date().isoformat(),
+                start_time=past.strftime('%H:%M'),
+            ),
+            instance=event,
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('start_date', form.errors)
+
+    def test_edit_past_event_allows_unchanged_date(self):
+        event = make_event(self.organiser, days=-3)
+        local_dt = timezone.localtime(event.start_datetime)
+        form = EventForm(
+            data=valid_event_data(
+                title='Updated Past Event',
+                start_date=local_dt.date().isoformat(),
+                start_time=local_dt.strftime('%H:%M'),
+            ),
+            instance=event,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_start_date_more_than_five_years_ahead_rejected(self):
+        far_future = timezone.localdate().replace(year=timezone.localdate().year + 6)
+        form = EventForm(
+            data=valid_event_data(start_date=far_future.isoformat(), start_time='10:00')
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('start_date', form.errors)
+

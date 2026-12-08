@@ -62,6 +62,24 @@ class SignUpFormTests(TestCase):
         form.is_valid()
         self.assertIn('is-invalid', form.fields['email'].widget.attrs['class'])
 
+    def test_invalid_names_rejected(self):
+        bad_names = ['A', '12345', 'Tariro99', '!!!', '---']
+        for field in ('first_name', 'last_name'):
+            for bad in bad_names:
+                with self.subTest(field=field, value=bad):
+                    form = SignUpForm(data=signup_data(**{field: bad}))
+                    self.assertFalse(form.is_valid())
+                    self.assertIn(field, form.errors)
+
+    def test_valid_punctuated_and_unicode_names_accepted(self):
+        form = SignUpForm(
+            data=signup_data(first_name="Dr. Mary-Jane", last_name="O'Brien-Ndlovu")
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        user = form.save()
+        self.assertEqual(user.first_name, 'Dr. Mary-Jane')
+        self.assertEqual(user.last_name, "O'Brien-Ndlovu")
+
 
 class EmailAuthenticationFormTests(TestCase):
     def setUp(self):
@@ -85,4 +103,12 @@ class EmailAuthenticationFormTests(TestCase):
     def test_username_field_is_labelled_email(self):
         form = EmailAuthenticationForm(self.request)
         self.assertEqual(form.fields['username'].label, 'Email')
+
+    def test_malformed_email_rejected_with_field_error(self):
+        form = EmailAuthenticationForm(
+            self.request, data={'username': 'not-an-email', 'password': PASSWORD}
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn('username', form.errors)
+        self.assertIn('Enter a valid email address.', form.errors['username'])
 

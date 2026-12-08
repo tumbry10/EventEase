@@ -1,12 +1,28 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Q
 
 from .models import Profile
 
 User = get_user_model()
+
+ALLOWED_NAME_PUNCTUATION = {" ", "-", "'", "."}
+
+
+def _validate_person_name(value, label):
+    cleaned = value.strip()
+    if len(cleaned) < 2:
+        raise forms.ValidationError(f'{label} must be at least 2 characters long.')
+    if not any(ch.isalpha() for ch in cleaned) or not all(
+        ch.isalpha() or ch in ALLOWED_NAME_PUNCTUATION for ch in cleaned
+    ):
+        raise forms.ValidationError(
+            f'{label} may only contain letters, spaces, hyphens, apostrophes, or periods.'
+        )
+    return cleaned
 
 
 class BootstrapFormMixin:
@@ -38,8 +54,8 @@ class SignUpForm(BootstrapFormMixin, UserCreationForm):
         (ROLE_HOST, 'Host events'),
     ]
 
-    first_name = forms.CharField(label='First name', max_length=150)
-    last_name = forms.CharField(label='Last name', max_length=150)
+    first_name = forms.CharField(label='First name', min_length=2, max_length=150)
+    last_name = forms.CharField(label='Last name', min_length=2, max_length=150)
     email = forms.EmailField(label='Email', max_length=150)
     role = forms.ChoiceField(label='I want to', choices=ROLE_CHOICES, initial=ROLE_ATTEND)
 
@@ -57,10 +73,10 @@ class SignUpForm(BootstrapFormMixin, UserCreationForm):
         self._apply_bootstrap_classes()
 
     def clean_first_name(self):
-        return self.cleaned_data['first_name'].strip()
+        return _validate_person_name(self.cleaned_data['first_name'], 'First name')
 
     def clean_last_name(self):
-        return self.cleaned_data['last_name'].strip()
+        return _validate_person_name(self.cleaned_data['last_name'], 'Last name')
 
     def clean_email(self):
         email = self.cleaned_data['email'].strip().lower()
@@ -105,6 +121,14 @@ class EmailAuthenticationForm(BootstrapFormMixin, AuthenticationForm):
         username.label = 'Email'
         username.widget = forms.EmailInput(attrs={'autocomplete': 'email', 'autofocus': True})
         self._apply_bootstrap_classes()
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '').strip().lower()
+        try:
+            validate_email(username)
+        except forms.ValidationError as exc:
+            raise forms.ValidationError('Enter a valid email address.') from exc
+        return username
 
     def clean(self):
         username = self.cleaned_data.get('username')

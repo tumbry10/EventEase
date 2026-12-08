@@ -18,9 +18,14 @@
                     type="search"
                     name="q"
                     value="{{ q }}"
-                    class="form-control"
+                    maxlength="100"
+                    class="form-control{% if filter_form.q.errors %} is-invalid{% endif %}"
+                    {% if filter_form.q.errors %}aria-invalid="true"{% endif %}
                     placeholder="Title, description or location"
                 >
+                {% for error in filter_form.q.errors %}
+                    <div class="invalid-feedback d-block" role="alert">{{ error }}</div>
+                {% endfor %}
             </div>
             <div class="col-12 col-md-4">
                 <label for="id_date" class="form-label">Date (on or after)</label>
@@ -30,9 +35,10 @@
                     name="date"
                     value="{{ date_str }}"
                     class="form-control{% if invalid_date %} is-invalid{% endif %}"
+                    {% if invalid_date %}aria-invalid="true"{% endif %}
                 >
                 {% if invalid_date %}
-                    <div class="invalid-feedback">Enter a valid date (YYYY-MM-DD).</div>
+                    <div class="invalid-feedback d-block" role="alert">Enter a valid date (YYYY-MM-DD).</div>
                 {% endif %}
             </div>
             <div class="col-12 col-md-3 d-flex gap-2">

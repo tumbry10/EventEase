@@ -4,11 +4,10 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 
 from accounts.permissions import organiser_required
 
-from .forms import EventForm
+from .forms import EventFilterForm, EventForm
 from .models import Event
 from .selectors import (
     event_stats,
@@ -33,23 +32,28 @@ def event_list(request):
         Event.objects.select_related('organiser').filter(start_datetime__gt=timezone.now())
     )
 
+    filter_form = EventFilterForm(request.GET or None)
+    if filter_form.is_bound:
+        filter_form.is_valid()
+        valid_q = filter_form.cleaned_data.get('q', '')
+        parsed_date = filter_form.cleaned_data.get('date')
+    else:
+        valid_q = ''
+        parsed_date = None
+
     q = request.GET.get('q', '').strip()
     date_str = request.GET.get('date', '').strip()
-    invalid_date = False
+    invalid_date = 'date' in filter_form.errors
 
-    if q:
+    if valid_q:
         queryset = queryset.filter(
-            Q(title__icontains=q)
-            | Q(description__icontains=q)
-            | Q(location__icontains=q)
+            Q(title__icontains=valid_q)
+            | Q(description__icontains=valid_q)
+            | Q(location__icontains=valid_q)
         )
 
-    if date_str:
-        parsed_date = parse_date(date_str)
-        if parsed_date is not None:
-            queryset = queryset.filter(start_datetime__date__gte=parsed_date)
-        else:
-            invalid_date = True
+    if parsed_date is not None:
+        queryset = queryset.filter(start_datetime__date__gte=parsed_date)
 
     paginator = Paginator(queryset, EVENTS_PER_PAGE)
     page_obj = paginator.get_page(request.GET.get('page'))
@@ -59,6 +63,7 @@ def event_list(request):
 
     context = {
         'page_obj': page_obj,
+        'filter_form': filter_form,
         'q': q,
         'date_str': date_str,
         'invalid_date': invalid_date,

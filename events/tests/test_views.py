@@ -90,6 +90,16 @@ class EventListViewTests(TestCase):
         response = self.client.get(f'{self.url}?date=not-a-date')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['invalid_date'])
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertContains(response, 'Valid Event')
+
+    def test_overly_long_search_keyword_shows_inline_error(self):
+        make_event(self.organiser, title='Valid Event', days=3)
+        long_q = 'a' * 101
+        response = self.client.get(f'{self.url}?q={long_q}')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('q', response.context['filter_form'].errors)
+        self.assertContains(response, 'Search keyword must be 100 characters or fewer.')
         self.assertContains(response, 'Valid Event')
 
     def test_pagination_preserves_search_query(self):
