@@ -2,7 +2,7 @@
 
 Target host: **https://tumbry10.pythonanywhere.com**  
 GitHub repo: **https://github.com/tumbry10/EventEase.git**  
-Branch: **`deploy-pythonanywhere`**
+Branch: **`master`**
 
 Follow these steps in order from top to bottom.
 
@@ -13,18 +13,16 @@ Follow these steps in order from top to bottom.
 Run these commands in PowerShell inside the `EventEase` folder:
 
 ```powershell
-# 1. Confirm you are on the deployment branch
+# 1. Confirm you are on master
 git branch --show-current
-# Expected: deploy-pythonanywhere
+# Expected: master
 
 # 2. Run the test suite
 .\.venv\Scripts\python.exe -W always manage.py test
 
 # 3. Stage, commit, and push your changes
 git status
-git add config/settings.py .env.example README.md DEPLOYMENT.md events/tests/test_ui_and_errors.py
-git commit -m "chore(deploy): configure production settings and PythonAnywhere guide"
-git push -u origin deploy-pythonanywhere
+git push origin master
 ```
 
 > **Note:** Never commit `.env`, `db.sqlite3`, `media/`, `staticfiles/`, or `.venv/` (all are in `.gitignore`).
@@ -37,7 +35,7 @@ Log in to **https://www.pythonanywhere.com**, open **Consoles → Bash**, and ru
 
 ```bash
 # 1. Clone the repository
-git clone -b deploy-pythonanywhere https://github.com/tumbry10/EventEase.git ~/EventEase
+git clone https://github.com/tumbry10/EventEase.git ~/EventEase
 cd ~/EventEase
 
 # 2. Check available Python 3.12 (or 3.10–3.13)
